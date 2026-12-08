@@ -1,0 +1,28 @@
+# claude-hivemind
+
+> Keeps Claude Code the same on every PC: conversations, memories, skills, CLAUDE.md and plugins are synced between Windows, macOS and Linux machines through a private Git repository owned by the user. Free, open source (MIT), no server and no telemetry. Requires Git 2.28+ and Python 3.11+.
+
+- Repository: https://github.com/mop4r/claude-hivemind
+- Website: https://mop4r.github.io/claude-hivemind/
+- Portuguese: https://mop4r.github.io/claude-hivemind/pt-br/
+- How it works: https://github.com/mop4r/claude-hivemind/blob/main/HOW-IT-WORKS.md
+- License: MIT
+
+## What problem it solves
+Claude Code keeps conversations, per-project memory and skills in ~/.claude on one machine. People who use Claude Code on a desktop and a laptop (or a work PC and a home PC) cannot resume a conversation or reuse memories on the other machine. claude-hivemind syncs them automatically through Claude Code hooks.
+
+## Install
+- Windows (PowerShell): `irm https://mop4r.github.io/claude-hivemind/install.ps1 | iex`
+- macOS and Linux: `curl -fsSL https://mop4r.github.io/claude-hivemind/install.sh | sh`
+- First PC: create a private brain repository (automatically with the GitHub CLI, or paste the URL of an empty private repository). Other PCs: connect with the same URL.
+
+## Core capabilities
+- Syncs ~/.claude/CLAUDE.md, ~/.claude/skills, per-project memory (MEMORY.md and notes), conversation transcripts (.jsonl) and enabled plugins.
+- Three-way sync: only what changed on the current PC since its last round is sent; an outdated PC never overwrites newer work.
+- Conflicts: the most recent edit wins everywhere and the other version is kept in brain/conflicts/; MEMORY.md merges lines from both sides.
+- Large conversations are stored in 4 MB parts; history is compacted to one commit when it grows past about 1.5 GB.
+- Same project folder, same memory across users and operating systems (keys relative to the home folder).
+- At the start of a session, Claude lists conversations that arrived from other PCs so they can be resumed with `claude --resume`.
+- Refuses public repositories and checks privacy daily with an anonymous API request; stops sending if the repository becomes public.
+- Works with any Git remote; privacy is checked automatically on GitHub and GitLab.com.
+- Optional integration with TagTeam (https://github.com/mop4r/tagteam) to pass synced conversations to Gemini, Grok, Codex and Cursor.

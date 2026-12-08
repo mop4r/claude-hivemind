@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>claude-hivemind: conversas, memórias e skills do Claude Code iguais em todos os PCs</title>
+  <meta name="description" content="Deixe o Claude Code igual em todos os seus PCs: conversas, memórias, skills, CLAUDE.md e plugins, sincronizados por um repositório Git privado. Windows, macOS e Linux. Grátis e de código aberto.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#173A5E">
+  <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity (canonical/hreflang metadata only, not fetched subresources) -->
+  <link rel="canonical" href="https://mop4r.github.io/claude-hivemind/pt-br/">
+  <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity -->
+  <link rel="alternate" hreflang="pt-BR" href="https://mop4r.github.io/claude-hivemind/pt-br/">
+  <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity -->
+  <link rel="alternate" hreflang="en" href="https://mop4r.github.io/claude-hivemind/">
+  <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity -->
+  <link rel="alternate" hreflang="x-default" href="https://mop4r.github.io/claude-hivemind/">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="claude-hivemind">
+  <meta property="og:title" content="claude-hivemind: conversas, memórias e skills do Claude Code iguais em todos os PCs">
+  <meta property="og:description" content="Deixe o Claude Code igual em todos os seus PCs: conversas, memórias, skills, CLAUDE.md e plugins, sincronizados por um repositório Git privado. Windows, macOS e Linux. Grátis e de código aberto.">
+  <meta property="og:url" content="https://mop4r.github.io/claude-hivemind/pt-br/">
+  <meta property="og:image" content="https://mop4r.github.io/claude-hivemind/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="claude-hivemind: conversas, memórias e skills do Claude Code iguais em todos os PCs">
+  <meta name="twitter:description" content="Deixe o Claude Code igual em todos os seus PCs: conversas, memórias, skills, CLAUDE.md e plugins, sincronizados por um repositório Git privado. Windows, macOS e Linux. Grátis e de código aberto.">
+  <meta name="twitter:image" content="https://mop4r.github.io/claude-hivemind/assets/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "claude-hivemind", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.1.0", "license": "https://opensource.org/licenses/MIT", "url": "https://mop4r.github.io/claude-hivemind/pt-br/", "codeRepository": "https://github.com/mop4r/claude-hivemind", "description": "Deixe o Claude Code igual em todos os seus PCs: conversas, memórias, skills, CLAUDE.md e plugins, sincronizados por um repositório Git privado. Windows, macOS e Linux. Grátis e de código aberto.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Dá para retomar no notebook uma conversa que comecei no desktop?", "acceptedAnswer": {"@type": "Answer", "text": "Dá. A próxima sessão no notebook lista as conversas que vieram de outros PCs, com o nome do PC e a primeira mensagem. Reabra com claude --resume e o id da sessão."}}, {"@type": "Question", "name": "E se um PC ficar semanas desligado?", "acceptedAnswer": {"@type": "Answer", "text": "Ele só envia o que mudou nele desde a última rodada, então nunca passa por cima do que é mais novo. Arquivo apagado em outro PC vai para uma lixeira local em vez de sumir."}}, {"@type": "Question", "name": "Conversas longas vão deixar o repositório enorme?", "acceptedAnswer": {"@type": "Answer", "text": "As transcrições sobem em partes de 4 MB, então uma conversa que cresce só regrava a última parte, e o histórico é compactado num commit só quando fica grande."}}, {"@type": "Question", "name": "Funciona com GitLab ou com um servidor Git próprio?", "acceptedAnswer": {"@type": "Answer", "text": "Qualquer remoto Git funciona. A privacidade é conferida sozinha no GitHub e no GitLab.com."}}, {"@type": "Question", "name": "Preciso do GitHub CLI?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Ele só cria o repositório para você. Sem ele, crie um repositório privado vazio e cole a URL."}}, {"@type": "Question", "name": "Como desinstalo?", "acceptedAnswer": {"@type": "Answer", "text": "Abra o monitor e escolha Desinstalar. Os hooks saem; o seu ~/.claude e o repositório ficam como estão."}}]}]}</script>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34">claude-hivemind</a>
+  <nav aria-label="Links"><a href="https://github.com/mop4r/claude-hivemind/blob/main/HOW-IT-WORKS.md">Como funciona</a><a href="https://github.com/mop4r/claude-hivemind/blob/main/SECURITY.md">Segurança</a><a href="https://github.com/mop4r/claude-hivemind/blob/main/README.pt-BR.md">GitHub</a><a href="../">English</a></nav>
+</header>
+<main>
+  <section class="abertura">
+    <div class="abertura-texto">
+      <h1>O mesmo Claude Code em todos os seus PCs.</h1>
+      <p class="lead">Comece uma conversa no desktop e continue no notebook. As memórias que o Claude guardou sobre um projeto, as suas skills e o seu CLAUDE.md vão junto, por um repositório Git privado que só você lê.</p>
+      <div class="instalar">
+        <div class="cmd"><span class="rotulo">Windows, no PowerShell</span><code id="ps">irm https://mop4r.github.io/claude-hivemind/install.ps1 | iex</code><button type="button" data-copiar="ps" data-ok="Copiado">Copiar</button></div>
+        <div class="cmd"><span class="rotulo">macOS e Linux, no terminal</span><code id="sh">curl -fsSL https://mop4r.github.io/claude-hivemind/install.sh | sh</code><button type="button" data-copiar="sh" data-ok="Copiado">Copiar</button></div>
+      </div>
+      <p class="nota">O instalador confere a versão pelo SHA-256 que o GitHub publica e abre um assistente que pergunta antes de mudar qualquer coisa.</p>
+    </div>
+    <img class="colmeia" src="../assets/hive.svg" alt="Três PCs (Windows, macOS, Linux) ligados a um repositório privado do cérebro" width="520" height="440">
+  </section>
+
+  <section class="bloco">
+    <h2>O que viaja entre os seus PCs</h2>
+    <dl class="lista"><dt>Conversas</dt><dd>Todas as transcrições do Claude Code. No começo da sessão, o Claude avisa quais vieram de outro PC, para você retomar.</dd><dt>Memórias</dt><dd>O que o Claude guardou sobre cada pasta de projeto. A mesma pasta tem a mesma memória em todos os PCs, mesmo com outro usuário ou outro sistema.</dd><dt>Skills</dt><dd>Tudo em ~/.claude/skills, menos o que o claude.ai administra.</dd><dt>CLAUDE.md</dt><dd>As suas instruções globais.</dd><dt>Plugins</dt><dd>Plugin ligado em qualquer PC é ligado e instalado nos outros.</dd><dt>Nunca</dt><dd>settings.json, credenciais, chaves SSH, nem nada que você não escolheu.</dd></dl>
+  </section>
+
+  <section class="bloco">
+    <h2>Como instalar</h2>
+    <ol class="passos"><li><h3>No primeiro PC</h3><p>Rode o comando de instalação e escolha criar um cérebro privado novo. Com o GitHub CLI, o repositório é criado para você.</p></li><li><h3>Em cada um dos outros PCs</h3><p>Rode o mesmo comando e ligue ao cérebro com a mesma URL. O que o PC já tem é juntado.</p></li><li><h3>Depois, esqueça</h3><p>Hooks do Claude Code sincronizam quando a sessão começa e termina, e a cada 10 minutos durante a conversa.</p></li></ol>
+  </section>
+
+  <section class="bloco">
+    <h2>O que uma rodada faz</h2>
+    <p class="texto">Só o que mudou neste PC desde a última rodada é enviado: um PC desligado há um mês não traz cópias velhas de volta. Depois, o que mudou nos outros é escrito aqui.</p>
+    <ol class="rodada" aria-label="Uma rodada em sete passos: trava, busca e junção, captura, commit, envio, reflexo e avisos"><li class=""><b>Trava</b><span>uma rodada por vez neste PC</span></li><li class=""><b>Busca e junção</b><span>o que os outros PCs enviaram</span></li><li class="mel"><b>Captura</b><span>só o que mudou aqui</span></li><li class=""><b>Commit</b><span>só dentro de brain/</span></li><li class=""><b>Envio</b><span>só enquanto o repositório for privado</span></li><li class="mel"><b>Reflexo</b><span>o que mudou nos outros, escrito aqui</span></li><li class=""><b>Avisos</b><span>conflito ou problema, contado ao Claude no próximo início</span></li></ol>
+  </section>
+
+  <section class="bloco">
+    <h2>Quando dois PCs discordam</h2>
+    <p class="texto">Vence a edição mais recente em todos os PCs, e a outra versão fica guardada no repositório, nunca jogada fora. O MEMORY.md fica com as linhas dos dois lados.</p>
+    <div class="conflito" role="group" aria-label="O mesmo arquivo editado em dois PCs: vence a edição mais recente e a outra fica guardada">
+      <div class="pcs"><div class="caixa pc"><b>desktop, editado às 10:02</b><code>SKILL.md: versão A</code></div><div class="caixa pc recente"><b>notebook, editado às 10:17</b><code>SKILL.md: versão B</code></div></div>
+      <div class="seta" aria-hidden="true">sync</div>
+      <div class="resultado"><div class="caixa vence"><b>Todos os PCs ficam com a versão B</b><span>vence a edição mais recente</span></div><div class="caixa guarda"><b>A versão A fica guardada</b><code>brain/conflicts/&lt;data&gt;/desktop/</code></div></div>
+    </div>
+  </section>
+
+  <section class="privado">
+    <h2>Privado, ou nada é enviado</h2>
+    <p>Conversas guardam o que você colou no Claude: senhas, chaves, dados de clientes. O repositório do cérebro é criado privado, e um público é recusado.</p><p>Todo dia, cada PC pergunta ao GitHub, sem credencial nenhuma, se consegue ver o repositório. Se consegue, o PC para de enviar e o Claude avisa, até o repositório voltar a ser privado.</p><p>Sem servidor, sem conta, sem telemetria. O Git usa o login que você já tem.</p>
+  </section>
+
+  <section class="bloco">
+    <h2>Perguntas</h2>
+    <div class="faq"><details><summary>Dá para retomar no notebook uma conversa que comecei no desktop?</summary><p>Dá. A próxima sessão no notebook lista as conversas que vieram de outros PCs, com o nome do PC e a primeira mensagem. Reabra com claude --resume e o id da sessão.</p></details><details><summary>E se um PC ficar semanas desligado?</summary><p>Ele só envia o que mudou nele desde a última rodada, então nunca passa por cima do que é mais novo. Arquivo apagado em outro PC vai para uma lixeira local em vez de sumir.</p></details><details><summary>Conversas longas vão deixar o repositório enorme?</summary><p>As transcrições sobem em partes de 4 MB, então uma conversa que cresce só regrava a última parte, e o histórico é compactado num commit só quando fica grande.</p></details><details><summary>Funciona com GitLab ou com um servidor Git próprio?</summary><p>Qualquer remoto Git funciona. A privacidade é conferida sozinha no GitHub e no GitLab.com.</p></details><details><summary>Preciso do GitHub CLI?</summary><p>Não. Ele só cria o repositório para você. Sem ele, crie um repositório privado vazio e cole a URL.</p></details><details><summary>Como desinstalo?</summary><p>Abra o monitor e escolha Desinstalar. Os hooks saem; o seu ~/.claude e o repositório ficam como estão.</p></details></div>
+  </section>
+</main>
+<footer class="rodape">
+  <p>Licença MIT. Projeto independente, sem ligação com a Anthropic. <a href="https://github.com/mop4r/claude-hivemind">github.com/mop4r/claude-hivemind</a></p>
+</footer>
+<script>
+document.querySelectorAll("button[data-copiar]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var texto = document.getElementById(b.dataset.copiar).textContent;
+    var volta = b.textContent;
+    navigator.clipboard.writeText(texto).then(function () {
+      b.textContent = b.dataset.ok;
+      setTimeout(function () { b.textContent = volta; }, 1600);
+    }, function () {
+      var faixa = document.createRange();
+      faixa.selectNodeContents(document.getElementById(b.dataset.copiar));
+      getSelection().removeAllRanges();
+      getSelection().addRange(faixa);
+    });
+  });
+});
+</script>
+</body>
+</html>
