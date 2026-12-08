@@ -15,6 +15,7 @@ chegou a 25 GB sem ninguém notar. Este módulo:
     arquivo que o outro PC mudou e este não volta para a versão do GitHub, o mexido nos dois lados
     fica local e a versão remota vai para brain/conflicts/<data>/autorreparo/.
 """
+import contextlib
 import datetime
 import glob
 import hashlib
@@ -44,12 +45,10 @@ def limpar_tmp_packs(repo, idade_s=TMP_PACK_IDADE_S, agora=None):
     agora = agora or time.time()
     n = 0
     for f in glob.glob(str(Path(repo) / ".git" / "objects" / "pack" / "tmp_*")):
-        try:
+        with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
             if agora - os.path.getmtime(f) > idade_s:
                 os.unlink(f)
                 n += 1
-        except OSError:
-            pass
     return n
 
 
@@ -106,7 +105,7 @@ def _solto(repo, oid):
 
 def _cabecalho(repo, oid):
     # descomprime aos poucos: o estrago pode começar logo depois do cabeçalho
-    try:
+    with contextlib.suppress(OSError, ValueError, zlib.error):  # melhor esforco: falhar aqui nao muda o resultado
         raw = _solto(repo, oid).read_bytes()
         d, out = zlib.decompressobj(), b""
         for i in range(0, min(len(raw), 4096), 32):
@@ -114,8 +113,6 @@ def _cabecalho(repo, oid):
             if b"\0" in out:
                 tipo, n = out.split(b"\0", 1)[0].split()
                 return tipo.decode(), int(n)
-    except (OSError, ValueError, zlib.error):
-        pass
     return None, None
 
 
@@ -172,17 +169,13 @@ def _quarentena(repo, oid):
 def _ler_ref(repo, ref):
     """Lê a ref direto dos arquivos: com a .git corrompida, o git pode nem conseguir resolver."""
     git_dir = Path(repo) / ".git"
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         return (git_dir / ref).read_text(encoding="utf-8").strip()
-    except OSError:
-        pass
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         for linha in (git_dir / "packed-refs").read_text(encoding="utf-8").splitlines():
             oid, _, nome = linha.partition(" ")
             if nome.strip() == ref:
                 return oid
-    except OSError:
-        pass
     return None
 
 

@@ -3,6 +3,7 @@ projeto renomeadas juntadas na canonica, hooks do hivemind com o Python certo e 
 
 O settings.json do Claude Code nunca e sincronizado inteiro: aqui so se mexe nos tres hooks do hivemind e nas
 chaves extraKnownMarketplaces/enabledPlugins (so soma)."""
+import contextlib
 import datetime
 import json
 import os
@@ -26,12 +27,10 @@ def configurar_repo(ctx, log):
     base.git(ctx.repo, "config", "core.fsync", "committed")
     base.git(ctx.repo, "config", "core.fsyncMethod", "batch")
     trava = ctx.repo / ".git" / "index.lock"
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         if time.time() - trava.stat().st_mtime > 600:
             trava.unlink()
             log("setup: stale index.lock removed")
-    except OSError:
-        pass
 
 
 def fundir_pastas_locais(ctx, log, estado=None):

@@ -1,4 +1,5 @@
 """Utilidades comuns: processos sem janela no Windows, log e execucao de comando com prazo."""
+import contextlib
 import datetime
 import os
 import subprocess
@@ -26,17 +27,20 @@ LOG = lugares.arquivo_log()
 LOG_MAX_BYTES = 5 * 1024 * 1024
 
 
+def agora_local():
+    """Hora local com fuso (carimbos de log e de status, para gente ler)."""
+    return datetime.datetime.now(datetime.timezone.utc).astimezone()
+
+
 def log(msg):
     # Nunca print() aqui: o stdout e do JSON que o hook devolve ao Claude Code (sync.py main()).
-    ts = datetime.datetime.now().isoformat(timespec="seconds")
-    try:
+    ts = agora_local().isoformat(timespec="seconds")
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         LOG.parent.mkdir(parents=True, exist_ok=True)
         if LOG.exists() and LOG.stat().st_size > LOG_MAX_BYTES:
             os.replace(LOG, LOG.with_suffix(".log.1"))   # um arquivo antigo so, para o log nao crescer sem fim
         with open(LOG, "a", encoding="utf-8") as f:
             f.write(f"[{ts}] {msg}\n")
-    except OSError:
-        pass
 
 
 def run(cmd, cwd=None, timeout=25):

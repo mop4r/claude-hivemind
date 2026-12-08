@@ -11,6 +11,7 @@ este PC sincronizou).
 - Primeira rodada de um PC (sem base): arquivo local igual a alguma versão antiga do repo é
   cópia velha, e o repo vence sem conflito; se essa cópia velha nem existe mais no repo, é
   arquivo que foi apagado nos outros PCs e sai daqui também (vai para a lixeira)."""
+import contextlib
 import datetime
 import hashlib
 import json
@@ -148,10 +149,8 @@ def _gravar_json(f: Path, dado):
             return
         except PermissionError:
             if tentativa == GRAVAR_TENTATIVAS:
-                try:
+                with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
                     tmp.unlink()
-                except OSError:
-                    pass
                 raise
             _dormir(0.1 * tentativa)
 

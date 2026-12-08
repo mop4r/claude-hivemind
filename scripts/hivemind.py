@@ -12,7 +12,6 @@ Sem perguntas (scripts, testes):
   hivemind.py --update                   baixa e aplica a release mais nova (instalacao pelo pacote)
   hivemind.py --uninstall [--remove-data]
 """
-import datetime
 import json
 import os
 import sys
@@ -399,7 +398,7 @@ def linhas_monitor(e, agora=None):
     out.append(t("m_cerebro", url=e["url"] or "?", priv=c(t("priv_" + priv), cor_priv)))
     out.append(c(t("m_hooks_on"), "verde") if e["hooks"] else c(t("m_hooks_off"), "vermelho"))
     quando = t("ha", t=_ha(agora - e["ultima_rodada"])) if e["ultima_rodada"] else t("nunca")
-    boa = (e["ultima_boa"] or t("nunca")).replace("T", " ")
+    boa = (e["ultima_boa"] or t("nunca"))[:19].replace("T", " ")
     n = e["falhas_seguidas"]
     out.append(t("m_rodada", quando=quando, boa=boa, n=c(n, "vermelho") if n >= 3 else n))
     if n and e["erro"]:
@@ -541,4 +540,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except KeyboardInterrupt:
         print()
-        raise SystemExit(130)
+        raise SystemExit(130) from None

@@ -12,6 +12,7 @@ em segundo plano). A cada rodada:
   8. no SessionStart: avisa conversas vindas de outro PC, conflitos resolvidos e PC que parou de sincronizar
 
 Comandos: sync.py <session-start|session-end|periodico|manual|compactar-historico [--forcar]|esquecer-conversa <id>>"""
+import contextlib
 import datetime
 import json
 import os
@@ -23,7 +24,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO, CLAUDE_HOME, ESTADO, log, sem_prompt  # noqa: E402
+from _common import REPO, CLAUDE_HOME, ESTADO, agora_local, log, sem_prompt  # noqa: E402
 import autorreparo  # noqa: E402
 import base  # noqa: E402
 import cerebro  # noqa: E402
@@ -94,7 +95,7 @@ def load_origins():
 
 def _primeiro_campo(jsonl_path: Path, pegar):
     """Primeiro valor que pegar(registro) devolve nas ~40 primeiras linhas (rapido mesmo em conversa de MBs)."""
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         with open(jsonl_path, encoding="utf-8", errors="replace") as f:
             for i, line in enumerate(f):
                 if i > 40:
@@ -107,8 +108,6 @@ def _primeiro_campo(jsonl_path: Path, pegar):
                     v = pegar(d)
                     if v:
                         return v
-    except OSError:
-        pass
     return None
 
 
@@ -299,17 +298,15 @@ def adquirir_trava():
             LOCK_FILE.unlink()
             log("sync: lock left by a round that died midway removed")
         fd = os.open(str(LOCK_FILE), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.write(fd, f"{os.getpid()} {datetime.datetime.now().isoformat()}".encode())
+        os.write(fd, f"{os.getpid()} {agora_local().isoformat()}".encode())
         os.close(fd)
         # Com a trava nossa, nenhum outro sync mexe no repo: index.lock com mais de 30 s e sobra de uma rodada
         # morta (senao todo git add/commit falha ate ele sair).
         idx = REPO / ".git" / "index.lock"
-        try:
+        with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
             if time.time() - idx.stat().st_mtime > 30:
                 idx.unlink()
                 log("sync: index.lock left by a dead round removed")
-        except OSError:
-            pass
         return True
     except FileExistsError:
         return False
@@ -319,10 +316,8 @@ def adquirir_trava():
 
 
 def soltar_trava():
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         LOCK_FILE.unlink()
-    except OSError:
-        pass
 
 
 # ---- envio periodico (hook Stop) ---------------------------------------------------------------
@@ -346,11 +341,9 @@ def deve_disparar_periodico(agora, marca, trava_mtime, intervalo=600):
 
 
 def marcar_rodada(agora=None):
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         MARCA_RODADA.parent.mkdir(parents=True, exist_ok=True)
         MARCA_RODADA.write_text(str(agora if agora is not None else time.time()), encoding="utf-8")
-    except OSError:
-        pass
 
 
 def _ler_marca():
@@ -476,10 +469,8 @@ def prazo_push(label):
 
 
 def _renovar_trava():
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         os.utime(LOCK_FILE)
-    except OSError:
-        pass
 
 
 def _envio_de_transito(host):
@@ -502,10 +493,8 @@ def _limpar_transito(host):
     if not isinstance(marca, dict) or _pid_vivo(int(marca.get("pid") or 0)):
         return
     base.git(REPO, "push", "origin", "--delete", f"refs/heads/transit/{host}", timeout=60)
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         TRANSITO_FILE.unlink()
-    except OSError:
-        pass
 
 
 def enviar(label, host, res=None):
@@ -668,7 +657,7 @@ FALHAS_REPETIR_AVISO = 100
 def registrar_resultado(ok, erro="", agora=None):
     """Conta as rodadas seguidas em que o passo central (buscar, juntar, enviar) nao deu certo. Na 3a falha seguida
     (e a cada 100) vira aviso para o Claude contar ao usuario: um PC pode parar de sincronizar sem ninguem saber."""
-    agora = agora or datetime.datetime.now().isoformat(timespec="seconds")
+    agora = agora or agora_local().isoformat(timespec="seconds")
     antes = base._ler_json(FALHAS_FILE, {})
     if not isinstance(antes, dict):
         antes = {}
@@ -759,7 +748,7 @@ def gravar_status(ctx, host, label, res):
         falhas = {}
     base._gravar_json(f, {
         "host": host, "nome": socket.gethostname()[:64], "home": str(ctx.home), "versao": base.VERSAO,
-        "rodada": label, "quando": datetime.datetime.now().isoformat(timespec="seconds"),
+        "rodada": label, "quando": agora_local().isoformat(timespec="seconds"),
         "sistema": sys.platform,
         "enviados": len(res.enviados), "apagados": len(res.apagados_repo),
         "conflitos": res.conflitos[-20:],
@@ -778,10 +767,8 @@ def guardar_avisos(novos):
 
 def tirar_avisos():
     atuais = base._ler_json(AVISOS_FILE, [])
-    try:
+    with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
         AVISOS_FILE.unlink()
-    except OSError:
-        pass
     return atuais if isinstance(atuais, list) else []
 
 

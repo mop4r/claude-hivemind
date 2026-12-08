@@ -54,7 +54,7 @@ class Base(unittest.TestCase):
         ]
         (d / f"{sid}.jsonl").write_text("\n".join(json.dumps(x) for x in linhas), encoding="utf-8")
 
-    def chega_do_outro_pc(self, sid, registrar_origem=True, cwd=r"C:\Usersruno\code"):
+    def chega_do_outro_pc(self, sid, registrar_origem=True, cwd=r"C:\Users\bruno\code"):
         """Simula a rodada que reflete o repo no local: o .jsonl aparece aqui depois do
         snapshot e, se o outro PC já roda a versão nova, o manifesto dele vem junto."""
         antes = sync.local_session_files()
@@ -162,7 +162,7 @@ class PrimeiraRodadaDaVersaoNova(Base):
         self.assertEqual(sync.load_origins().get("L1"), ESTE)
 
     def test_conversas_antigas_com_cwd_de_outro_usuario_nao_sao_reivindicadas(self):
-        self.conversa("V1", cwd=r"C:\Usersruno\code")
+        self.conversa("V1", cwd=r"C:\Users\bruno\code")
         self.conversa("V2", cwd=r"C:\Users\Carla e Davi\code")
         sync.claim_local_sessions(ESTE)
         self.assertNotIn("V1", sync.load_origins())
@@ -183,7 +183,7 @@ class PrimeiraRodadaDaVersaoNova(Base):
 class TextoDoAviso(Base):
     def test_aviso_diz_de_qual_pc_veio(self):
         texto = sync.build_resume_context([
-            {"sessionId": "R1", "project": "p", "cwd": r"C:\Usersruno", "preview": "abc", "host": OUTRO},
+            {"sessionId": "R1", "project": "p", "cwd": r"C:\Users\bruno", "preview": "abc", "host": OUTRO},
             {"sessionId": "R2", "project": "p", "cwd": None, "preview": "def", "host": None},
         ], ESTE)
         self.assertIn(f"from PC {OUTRO}", texto)

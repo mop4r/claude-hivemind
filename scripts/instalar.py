@@ -1,6 +1,6 @@
 """Logica do instalador (o hivemind.py e so a tela): criar o cerebro, entrar num cerebro, ligar e desligar, ler o
 estado para o monitor. Tudo aqui e testavel sem terminal: comandos externos passam por `rodar`, que o teste troca."""
-import datetime
+import contextlib
 import json
 import os
 import re
@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import base
+from _common import agora_local
 import cerebro
 import config
 import lugares
@@ -52,11 +53,9 @@ def rodar(cmd, cwd=None, timeout=TIMEOUT_GIT_S, entrada=None):
 def apagar_arvore(p: Path):
     """rmtree que tambem apaga arquivo somente leitura (os objetos do git no Windows). Devolve se sumiu."""
     def tirar_somente_leitura(func, caminho, _exc):
-        try:
+        with contextlib.suppress(OSError):  # melhor esforco: falhar aqui nao muda o resultado
             os.chmod(caminho, stat.S_IWRITE)
             func(caminho)
-        except OSError:
-            pass
     if sys.version_info >= (3, 12):
         shutil.rmtree(p, onexc=tirar_somente_leitura)
     else:
@@ -102,7 +101,7 @@ def garantir_pc(pasta: Path):
     if isinstance(d, dict) and isinstance(d.get("id"), str) and base.RX_PC.fullmatch(d["id"]):
         return d["id"]
     pid = novo_pc_id()
-    base._gravar_json(f, {"id": pid, "criado": datetime.datetime.now().isoformat(timespec="seconds")})
+    base._gravar_json(f, {"id": pid, "criado": agora_local().isoformat(timespec="seconds")})
     return pid
 
 

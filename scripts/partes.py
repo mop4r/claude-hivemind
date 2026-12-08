@@ -10,6 +10,7 @@ Com 4 MB, cada rodada guarda no máximo 4 MB por conversa ativa. O GitHub recusa
 
 Modo índice (indice.py, 02/12/2026): no repo com sparse-checkout, as conversas não existem no disco do
 clone; as funções abaixo leem e gravam direto no índice do git quando o caminho é de uma conversa."""
+import contextlib
 import hashlib
 import os
 import re
@@ -92,10 +93,8 @@ def remover(logico: Path):
             a[0].remover(f)
         return
     for p in [logico] + partes_de(logico):
-        try:
+        with contextlib.suppress(FileNotFoundError):  # melhor esforco: falhar aqui nao muda o resultado
             p.unlink()
-        except FileNotFoundError:
-            pass
 
 
 def _substituir(tmp: Path, destino: Path):
