@@ -192,10 +192,16 @@ def falha(texto):
     print(c("  ✗ ", "vermelho") + texto if COR else "  [x] " + texto)
 
 
+ENTRADA_FECHADA = False   # sem terminal (stdin fechado): cada menu vale como "Sair", nunca repete a pergunta
+
+
 def perguntar(texto, padrao=""):
+    global ENTRADA_FECHADA
     try:
         r = input(f"{texto}{f' [{padrao}]' if padrao else ''}: ").strip()
     except EOFError:
+        ENTRADA_FECHADA = True
+        print()
         return padrao
     return r or padrao
 
@@ -219,6 +225,8 @@ def menu(titulo, opcoes):
         r = perguntar(t("escolha"))
         if r in validas:
             return r
+        if ENTRADA_FECHADA:
+            return "0"
 
 
 def cabecalho():

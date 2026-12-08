@@ -82,6 +82,16 @@ class InstaladorDePontaAPonta(unittest.TestCase):
         r = self.hivemind(b, "--uninstall", "--remove-data")
         self.assertFalse((b / ".claude-hivemind").exists())
 
+    def test_sem_terminal_o_assistente_e_o_monitor_saem_sem_travar(self):
+        a = self.pc("a")
+        r = self.hivemind(a)   # stdin fechado: o menu nao pode repetir a pergunta para sempre
+        self.assertEqual(r.returncode, 0, r.stdout[-500:])
+        self.assertFalse((a / ".claude" / "settings.json").exists())
+        self.assertEqual(self.hivemind(a, "--create", str(self.origem)).returncode, 0)
+        r = self.hivemind(a)
+        self.assertEqual(r.returncode, 0, r.stdout[-500:])
+        self.assertIn("claude-hivemind", r.stdout)
+
     def test_criar_em_repo_que_nao_esta_vazio_recusa(self):
         semente = self.tmp / "semente"
         sh("git", "init", "-q", "-b", "main", str(semente))

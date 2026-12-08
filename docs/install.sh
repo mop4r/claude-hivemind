@@ -30,7 +30,7 @@ done
   "Python 3.11 ou mais novo nao foi encontrado. Instale (https://www.python.org/downloads/ ou o gerenciador de pacotes) e rode de novo."
 say "Python: $PY" "Python: $PY"
 
-DEST="$HOME/.claude-hivemind/app"
+DEST="${HIVEMIND_HOME:-$HOME/.claude-hivemind}/app"
 if [ -d "$DEST/.git" ]; then
   say "Already installed with git in $DEST (update with git pull)." "Ja instalado com git em $DEST (atualize com git pull)."
 else

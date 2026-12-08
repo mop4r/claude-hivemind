@@ -18,7 +18,8 @@
     function Fail([string]$en, [string]$pt) { throw $(if ($Pt) { $pt } else { $en }) }
 
     $Api = 'https://api.github.com/repos/mop4r/claude-hivemind/releases/latest'
-    $Dest = Join-Path $HOME '.claude-hivemind\app'
+    $Base = if ($env:HIVEMIND_HOME) { $env:HIVEMIND_HOME } else { Join-Path $HOME '.claude-hivemind' }
+    $Dest = Join-Path $Base 'app'
     $Keep = @('scripts', 'README.md', 'README.pt-BR.md', 'LICENSE', 'HOW-IT-WORKS.md', 'SECURITY.md')
 
     function Test-Python([string]$exe) {
