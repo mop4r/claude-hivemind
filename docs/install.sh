@@ -83,8 +83,9 @@ say(f"Installed in {dest}", f"Instalado em {dest}")
 PYEOF
 fi
 
-# o assistente pergunta pelo teclado: com "curl | sh" o stdin e o pipe, entao le do terminal
-if [ -r /dev/tty ]; then
+# o assistente pergunta pelo teclado: com "curl | sh" o stdin e o pipe, entao le do terminal. So quando a saida
+# tambem e um terminal (alguem olhando): sem isso, uma execucao sem ninguem (CI, script) esperaria para sempre.
+if [ -t 1 ] && [ -r /dev/tty ]; then
   exec "$PY" -I "$DEST/scripts/hivemind.py" </dev/tty
 else
   exec "$PY" -I "$DEST/scripts/hivemind.py"
