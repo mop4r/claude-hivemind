@@ -3,6 +3,7 @@ lugar do GitHub). Nada toca o GitHub nem o ~/.claude real.
 Rodar na raiz do repo: python -I tests/e2e_dois_pcs.py  (leva ~1 min)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -58,7 +59,9 @@ def sessao(pcs, host, label, sid=None):
 
 def conversa(pcs, host, sid, texto):
     _pasta, home = pcs[host]
-    proj = home / ".claude" / "projects" / (str(home).replace(":", "-").replace("\\", "-").replace("/", "-").replace(" ", "-") + "-code")
+    # o nome que o Claude Code da a pasta de projeto: todo caractere que nao e letra ou numero vira "-" (o runner do
+    # Windows tem home com nome curto, RUNNER~1, e um "~" deixado no nome faz a chave ser recusada)
+    proj = home / ".claude" / "projects" / (re.sub(r"[^A-Za-z0-9]", "-", str(home)) + "-code")
     proj.mkdir(parents=True, exist_ok=True)
     linha = {"type": "user", "cwd": str(home / "code"), "message": {"role": "user", "content": texto}}
     (proj / f"{sid}.jsonl").write_text(json.dumps(linha, ensure_ascii=False) + "\n", encoding="utf-8")
