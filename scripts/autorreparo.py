@@ -152,7 +152,8 @@ def _prefixo_que_bate(oid, tipo, n, arquivos):
         with open(f, "rb") as fh:
             fh.seek(desloc)
             dado = fh.read(n)
-        if len(dado) == n and hashlib.sha1(b"%s %d\0" % (tipo.encode(), n) + dado).hexdigest() == oid:
+        cabeca = b"%s %d\0" % (tipo.encode(), n)
+        if len(dado) == n and hashlib.sha1(cabeca + dado, usedforsecurity=False).hexdigest() == oid:  # nosemgrep: insecure-hash-algorithm-sha1 -- id de objeto do git (formato do git), nao e uso de seguranca
             return dado
     return None
 
@@ -161,7 +162,7 @@ def _quarentena(repo, oid):
     destino = Path(repo) / ".git" / "autorreparo-quarentena" / datetime.date.today().isoformat()
     destino.mkdir(parents=True, exist_ok=True)
     origem = _solto(repo, oid)
-    os.chmod(origem, 0o666)
+    os.chmod(origem, 0o600)   # objeto do git e somente leitura: so o dono precisa mover
     shutil.move(str(origem), str(destino / oid))
     return destino / oid
 

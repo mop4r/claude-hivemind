@@ -172,7 +172,7 @@ def git_bytes(repo: Path, *args, timeout=60):
 
 
 def blob_id(dado: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(dado) + dado).hexdigest()
+    return hashlib.sha1(b"blob %d\0" % len(dado) + dado, usedforsecurity=False).hexdigest()  # nosemgrep: insecure-hash-algorithm-sha1 -- id de objeto do git (formato do git), nao e uso de seguranca
 
 
 def eh_copia_velha(estado: Estado, p: Path) -> bool:

@@ -80,7 +80,7 @@ def ler_blocos(logico: Path):
 
 
 def sha1(logico: Path) -> str:
-    h = hashlib.sha1()
+    h = hashlib.sha1(usedforsecurity=False)  # nosemgrep: insecure-hash-algorithm-sha1 -- o mesmo hash que o resto do sync usa para comparar conteudo, nao e uso de seguranca
     for b in ler_blocos(logico):
         h.update(b)
     return h.hexdigest()

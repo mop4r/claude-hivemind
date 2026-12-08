@@ -42,8 +42,11 @@ def identificar(url: str):
 
 def _get(url):
     """(status, corpo) de um GET anonimo, com prazo e TLS verificado. Sem rede: (None, b"")."""
+    if not url.startswith(("https://api.github.com/", "https://gitlab.com/api/")):
+        return None, b""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- so https da API do GitHub ou do GitLab, conferido logo acima
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
             return r.status, r.read(MAX_RESPOSTA)
     except urllib.error.HTTPError as e:
