@@ -49,3 +49,15 @@ def run(cmd, cwd=None, timeout=25):
     except FileNotFoundError as e:
         log(f"comando nao encontrado: {' '.join(cmd)} ({e})")
         return None
+
+
+def sem_prompt():
+    """Hooks rodam sem ninguem olhando: o git nunca pergunta senha nem abre janela de login (sem isso, um hook
+    podia ficar preso ate o timeout esperando uma resposta que nao vem)."""
+    os.environ.setdefault("GIT_TERMINAL_PROMPT", "0")
+    os.environ.setdefault("GCM_INTERACTIVE", "never")
+    if "GIT_SSH_COMMAND" not in os.environ and "GIT_SSH" not in os.environ:
+        # so quando o usuario nao configurou o proprio ssh do git (core.sshCommand venceria por baixo deste)
+        r = run(["git", "config", "--get", "core.sshCommand"], timeout=15)
+        if r is not None and not r.stdout.strip():
+            os.environ["GIT_SSH_COMMAND"] = "ssh -o BatchMode=yes"

@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO, CLAUDE_HOME, ESTADO, log  # noqa: E402
+from _common import REPO, CLAUDE_HOME, ESTADO, log, sem_prompt  # noqa: E402
 import autorreparo  # noqa: E402
 import base  # noqa: E402
 import cerebro  # noqa: E402
@@ -910,6 +910,7 @@ def disparar_tagteam(ctx, recebidos, popen=None):
 
 def main():
     label = sys.argv[1] if len(sys.argv) > 1 else "manual"
+    sem_prompt()
     if label == "periodico":  # hook Stop: decide em milissegundos e, se for o caso, dispara e sai
         periodico()
         return
